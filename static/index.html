@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задания</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --bg: #171c26;
+            --surface: #212836;
+            --surface-2: #2a3345;
+            --border: rgba(255, 255, 255, 0.07);
+            --text: #f3f6fb;
+            --muted: #8e9bb0;
+            --accent: #4ea4f6;
+            --red: #ef4444;
+            --green: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 16px 14px 32px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 700;
+        }
+
+        .counter {
+            font-size: 12px;
+            color: var(--muted);
+            background: var(--surface);
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 14px;
+            outline: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--muted);
+            margin: 0 0 8px 4px;
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 18px;
+            display: none;
+        }
+
+        .panel input,
+        .panel textarea {
+            width: 100%;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            margin-bottom: 8px;
+            outline: none;
+            resize: vertical;
+        }
+
+        .btn-main {
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            padding: 11px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .list {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .row {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .row-btn {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            padding: 13px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .row-btn:active {
+            background: var(--surface-2);
+        }
+
+        .row-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .dot.todo {
+            background: var(--red);
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.55);
+        }
+
+        .dot.done {
+            background: var(--green);
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
+        }
+
+        .row-title {
+            font-size: 15px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .chevron {
+            color: var(--muted);
+            font-size: 16px;
+            transition: transform 0.2s;
+            margin-left: 8px;
+        }
+
+        .row.open .chevron {
+            transform: rotate(90deg);
+        }
+
+        .row-details {
+            display: none;
+            padding: 0 14px 14px 37px;
+        }
+
+        .row.open .row-details {
+            display: block;
+        }
+
+        .desc {
+            font-size: 13px;
+            line-height: 1.45;
+            color: #cbd5e1;
+            margin: 0 0 12px;
+            white-space: pre-wrap;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .link-pill,
+        .status-pill,
+        .delete-pill {
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .link-pill {
+            background: var(--surface-2);
+            color: var(--accent);
+        }
+
+        .status-pill.mark-done {
+            background: rgba(34, 197, 94, 0.16);
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.35);
+        }
+
+        .status-pill.mark-todo {
+            background: var(--surface-2);
+            color: var(--muted);
+        }
+
+        .delete-pill {
+            background: rgba(239, 68, 68, 0.14);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+
+        .empty {
+            padding: 20px;
+            text-align: center;
+            color: var(--muted);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <h1 class="title" id="headerTitle">Задания</h1>
+        <span class="counter" id="progressBadge">0 / 0</span>
+    </div>
+
+    <div class="search-box">
+        <span style="color: var(--muted);">🔍</span>
+        <input type="text" id="searchInput" placeholder="Поиск задания..." oninput="renderTasks()">
+    </div>
+
+    <div class="panel" id="teacherPanel">
+        <div class="section-label" style="margin-left: 0;">Новое задание</div>
+        <input type="text" id="taskTitle" placeholder="Название задания">
+        <textarea id="taskDesc" rows="2" placeholder="Описание"></textarea>
+        <input type="url" id="taskLink" placeholder="Ссылка (необязательно)">
+        <button class="btn-main" onclick="addTask()">Добавить</button>
+    </div>
+
+    <div class="section-label">Список заданий</div>
+    <div class="list" id="tasksList">
+        <div class="empty">Загрузка...</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const user = tg.initDataUnsafe?.user || { id: 123456789, first_name: "Студент" };
+        let isTeacher = false;
+        let allTasks = [];
+        let openIds = new Set();
+
+        async function loadTasks() {
+            const res = await fetch(`/api/tasks?user_id=${user.id}`);
+            const data = await res.json();
+
+            isTeacher = Boolean(data.is_teacher);
+            if (isTeacher) {
+                document.getElementById("teacherPanel").style.display = "block";
+            }
+
+            allTasks = data.tasks || [];
+            const doneCount = allTasks.filter(t => t.is_done).length;
+            document.getElementById("progressBadge").textContent = `Сдано: ${doneCount}/${allTasks.length}`;
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            const filtered = allTasks.filter(t =>
+                t.title.toLowerCase().includes(query) || t.description.toLowerCase().includes(query)
+            );
+
+            const container = document.getElementById("tasksList");
+            if (!filtered.length) {
+                container.innerHTML = `<div class="empty">Заданий нет</div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            filtered.forEach(task => {
+                const isOpen = openIds.has(task.id);
+                const row = document.createElement("div");
+                row.className = `row ${isOpen ? "open" : ""}`;
+
+                const safeLink = task.link ? task.link.replace(/'/g, "%27") : "";
+                const linkBtn = task.link
+                    ? `<a class="link-pill" href="${task.link}" onclick="openLink(event, '${safeLink}')">🔗 Открыть ссылку</a>`
+                    : "";
+                const deleteBtn = isTeacher
+                    ? `<button class="delete-pill" onclick="deleteTask(${task.id})">🗑 Удалить</button>`
+                    : "";
+
+                row.innerHTML = `
+                    <button class="row-btn" onclick="toggleOpen(${task.id})">
+                        <span class="row-left">
+                            <span class="dot ${task.is_done ? "done" : "todo"}"></span>
+                            <span class="row-title">${escapeHtml(task.title)}</span>
+                        </span>
+                        <span class="chevron">›</span>
+                    </button>
+                    <div class="row-details">
+                        <p class="desc">${escapeHtml(task.description)}</p>
+                        <div class="actions">
+                            ${linkBtn}
+                            <button class="status-pill ${task.is_done ? "mark-todo" : "mark-done"}" onclick="toggleDone(${task.id})">
+                                ${task.is_done ? "↩ Не сделано" : "✓ Сделано"}
+                            </button>
+                            ${deleteBtn}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function toggleOpen(id) {
+            if (openIds.has(id)) openIds.delete(id);
+            else openIds.add(id);
+            tg.HapticFeedback?.selectionChanged();
+            renderTasks();
+        }
+
+        function openLink(e, url) {
+            e.preventDefault();
+            const fullUrl = url.startsWith("http://") || url.startsWith("https://") ? url : "https://" + url;
+            tg.openLink(fullUrl);
+        }
+
+        async function addTask() {
+            const title = document.getElementById("taskTitle").value.trim();
+            const description = document.getElementById("taskDesc").value.trim();
+            const link = document.getElementById("taskLink").value.trim();
+            if (!title || !description) return;
+
+            await fetch("/api/tasks", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: user.id, title, description, link })
+            });
+
+            document.getElementById("taskTitle").value = "";
+            document.getElementById("taskDesc").value = "";
+            document.getElementById("taskLink").value = "";
+            tg.HapticFeedback?.notificationOccurred("success");
+            await loadTasks();
+        }
+
+        async function deleteTask(taskId) {
+            await fetch(`/api/tasks/${taskId}?user_id=${user.id}`, {
+                method: "DELETE"
+            });
+            openIds.delete(taskId);
+            tg.HapticFeedback?.notificationOccurred("warning");
+            await loadTasks();
+        }
+
+        async function toggleDone(taskId) {
+            await fetch("/api/toggle", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: user.id, task_id: taskId })
+            });
+            tg.HapticFeedback?.impactOccurred("medium");
+            await loadTasks();
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>
