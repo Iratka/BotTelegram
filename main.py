@@ -10,7 +10,7 @@ from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
 BOT_TOKEN = "9126944846:AAFhqCgnRQ-YfRBi96wSFYaAH2j_Fboc3gU"
-TEACHER_ID = 761246978
+TEACHER_ID = 6733556925
 WEBAPP_URL = "https://bottelegram-79rv.onrender.com"
 
 app = FastAPI()
